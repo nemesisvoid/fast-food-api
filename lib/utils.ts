@@ -1,13 +1,9 @@
-export class AppError extends Error {
-  statusCode: number;
-  status: 'fail' | 'error';
-  isOperational: boolean;
+import multer from 'multer';
 
-  constructor(message: string, statusCode: number) {
-    super(message);
-    this.statusCode = statusCode;
-    this.isOperational = true;
-    this.status = `${statusCode}`.toString().startsWith('4') ? 'fail' : 'error';
-    Error.captureStackTrace(this, this.constructor);
-  }
-}
+export const menuImageUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    cb(null, file.mimetype.startsWith('image/'));
+  },
+});

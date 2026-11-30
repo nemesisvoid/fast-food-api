@@ -2,8 +2,10 @@ import mongoose from 'mongoose';
 import type { Request, Response, NextFunction } from 'express';
 import jwt, { type JwtPayload, type SignOptions } from 'jsonwebtoken';
 
+import bcrypt from 'bcrypt';
+
 import { JWT_SECRET, JWT_EXPIRES_IN } from '../config/env.ts';
-import { AppError } from '../lib/utils.ts';
+import { AppError } from '../lib/app-error.ts';
 import User from '../models/user.model.ts';
 
 export const signUp = async (req: Request, res: Response, next: NextFunction) => {
@@ -44,4 +46,27 @@ export const signUp = async (req: Request, res: Response, next: NextFunction) =>
       await session.endSession();
     }
   }
+};
+
+export const login = async (req: Request, res: Response) => {
+  const { email, password } = req.body;
+
+  if (!email || !password) throw new AppError('Email and Password is required', 400);
+
+  const user = await User.findOne({ email }).select('+password');
+
+  if (!user) throw new AppError('Invalid login credentials', 400);
+
+  const isPasswordMatch = await bcrypt.compare(password, user.password as string);
+
+  if (!isPasswordMatch) throw new AppError('Invalid login credentials', 400);
+
+  const token = jwt.sign({ userId: user._id }, JWT_SECRET as string, { expiresIn: JWT_EXPIRES_IN as SignOptions['expiresIn'] });
+  res.status(200).json({
+    success: true,
+    message: 'logged in successfully',
+    data: {
+      token,
+    },
+  });
 };

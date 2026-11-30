@@ -1,5 +1,5 @@
 import mongoose from 'mongoose';
-import { AppError } from '../lib/utils.ts';
+import { AppError } from '../lib/app-error.ts';
 import jwt from 'jsonwebtoken';
 
 import type { Request, Response, NextFunction } from 'express';

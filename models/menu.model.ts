@@ -17,7 +17,7 @@ const menuSchema = new mongoose.Schema(
       },
     },
 
-    image: {
+    images: {
       type: [String],
       validate: {
         validator: (arr: string[]) => arr.length > 0,
@@ -27,20 +27,24 @@ const menuSchema = new mongoose.Schema(
 
     ingredients: {
       type: [String],
-      vaidate: {
-        validator: (arr: string[]) => arr.length > 0,
-        message: 'At least one ingredient is required',
-      },
+      // vaidate: {
+      //   validator: (arr: string[]) => arr.length > 0,
+      //   message: 'At least one ingredient is required',
+      // },
     },
 
     category: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Category',
-      required: [true, 'Category is required'],
+      default: null,
     },
   },
   { timestamps: true },
 );
+
+// Speeds up category/price filtering and the default "newest" sort in getAllMenu.
+menuSchema.index({ category: 1, price: 1 });
+menuSchema.index({ createdAt: -1 });
 
 const Menu = mongoose.model('Menu', menuSchema);
 

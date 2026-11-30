@@ -20,6 +20,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Password is required'],
       minlength: [6, 'Password must be at least 6 characters long'],
+      select: false,
     },
     role: { type: String, enum: ['customer', 'admin'], default: 'customer' },
 
@@ -33,6 +34,12 @@ const userSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
+    toJSON: {
+      transform: (_doc, ret) => {
+        delete (ret as { password?: string }).password;
+        return ret;
+      },
+    },
   },
 );
 

@@ -1,12 +1,12 @@
 import type { Request, Response } from 'express';
 import User from '../models/user.model.ts';
-import { AppError } from '../lib/utils.ts';
+import { AppError } from '../lib/app-error.ts';
 import bcrypt from 'bcrypt';
 
 const PROFILE_FIELDS = ['name', 'phone', 'address', 'country', 'avatar'] as const;
 
 export const getUser = async (req: Request, res: Response) => {
-  const user = await User.findById(req.params.id).select('-password');
+  const user = await User.findById(req.params.id);
   if (!user) throw new AppError('User not found', 404);
 
   res.status(200).json({
@@ -25,18 +25,18 @@ export const updateUser = async (req: Request, res: Response) => {
 
   for (const field of PROFILE_FIELDS) {
     if (req.body[field] !== undefined) updates[field] = req.body[field];
+  }
 
-    if (Object.keys(updates).length === 0) {
-      throw new AppError('No valid field to update', 400);
-    }
+  if (Object.keys(updates).length === 0) {
+    throw new AppError('No valid field to update', 400);
   }
 
   const updatedUser = await User.findByIdAndUpdate(req.params.id, updates, {
     returnDocument: 'after',
     runValidators: true,
-  }).select('-password');
+  });
 
-  if (!updateUser) throw new AppError('User not found', 404);
+  if (!updatedUser) throw new AppError('User not found', 404);
 
   res.status(200).json({
     success: true,
@@ -55,11 +55,11 @@ export const changePassword = async (req: Request, res: Response) => {
 
   if (!currentPassword || !newPassword) throw new AppError('current and new passowrd is required', 400);
 
-  const user = await User.findById(req.user?._id);
+  const user = await User.findById(req.user?._id).select('+password');
 
   if (!user) throw new AppError('User not found', 404);
 
-  const passwordMatch = await bcrypt.compare(currentPassword, user.password);
+  const passwordMatch = await bcrypt.compare(currentPassword, user.password as string);
 
   if (!passwordMatch) throw new AppError('Current password is incorrect', 400);
 
