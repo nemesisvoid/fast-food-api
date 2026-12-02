@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 import type { Request, Response, NextFunction } from 'express';
-import jwt, { type JwtPayload, type SignOptions } from 'jsonwebtoken';
+import jwt, { type SignOptions } from 'jsonwebtoken';
 
 import bcrypt from 'bcrypt';
 
@@ -66,6 +66,8 @@ export const login = async (req: Request, res: Response) => {
     success: true,
     message: 'logged in successfully',
     data: {
+      // The User model's toJSON transform strips the password before this is sent.
+      user,
       token,
     },
   });
