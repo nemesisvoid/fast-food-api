@@ -7,7 +7,6 @@ export const authorize = async (req: Request, res: Response, next: NextFunction)
   let token;
 
   const authHeader = req.headers['authorization'];
-  console.log('auth header', authHeader);
   if (authHeader && authHeader.startsWith('Bearer')) {
     token = authHeader.split(' ')[1];
   }

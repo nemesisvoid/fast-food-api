@@ -5,7 +5,22 @@ import bcrypt from 'bcrypt';
 
 const PROFILE_FIELDS = ['name', 'phone', 'address', 'country', 'avatar'] as const;
 
+// The signed-in user's own profile. `authorize` has already loaded them into `req.user`.
+export const getMe = async (req: Request, res: Response) => {
+  if (!req.user) throw new AppError('unauthorized', 401);
+
+  res.status(200).json({
+    success: true,
+    data: req.user,
+  });
+};
+
 export const getUser = async (req: Request, res: Response) => {
+  const isOwner = req.user?._id.toString() === req.params.id;
+  if (!isOwner && req.user?.role !== 'admin') {
+    throw new AppError('you can only view your own account', 403);
+  }
+
   const user = await User.findById(req.params.id);
   if (!user) throw new AppError('User not found', 404);
 

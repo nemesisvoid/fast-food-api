@@ -66,8 +66,13 @@ export const login = async (req: Request, res: Response) => {
     success: true,
     message: 'logged in successfully',
     data: {
-      // The User model's toJSON transform strips the password before this is sent.
-      user,
+      // Only the basics; the full profile comes from GET /users/me.
+      user: {
+        id: user._id,
+        name: user.name,
+        email: user.email,
+        avatar: user.avatar,
+      },
       token,
     },
   });

@@ -36,7 +36,10 @@ const userSchema = new mongoose.Schema(
     timestamps: true,
     toJSON: {
       transform: (_doc, ret) => {
-        delete (ret as { password?: string }).password;
+        const json = ret as { _id?: unknown; id?: string; password?: string };
+        // Expose a plain string `id` so clients don't have to deal with Mongo's `_id`.
+        json.id = String(json._id);
+        delete json.password;
         return ret;
       },
     },
