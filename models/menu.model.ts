@@ -38,6 +38,12 @@ const menuSchema = new mongoose.Schema(
       ref: 'Category',
       default: null,
     },
+
+    description: { type: String, trim: true },
+
+    calories: { type: Number, min: 0 },
+
+    rating: { type: Number, min: 0, max: 5 },
   },
   { timestamps: true },
 );
