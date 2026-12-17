@@ -6,6 +6,7 @@ import errorMiddleware from './middlewares/error.middleware.ts';
 import userRouter from './routes/user.routes.ts';
 import authRouter from './routes/auth.routes.ts';
 import menuRouter from './routes/menu.routes.ts';
+import categoryRouter from './routes/category.routes.ts';
 
 const app = express();
 
@@ -14,8 +15,9 @@ app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
 app.use('/api/v1/auth', authRouter);
-app.use('/api/v1/menu', menuRouter);
 app.use('/api/v1/users', userRouter);
+app.use('/api/v1/menu', menuRouter);
+app.use('/api/v1/category', categoryRouter);
 
 app.use(errorMiddleware);
 
